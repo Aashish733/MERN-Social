@@ -1,38 +1,37 @@
 import axios from "axios";
 import React, { useState } from "react";
-import { Link } from "react-router";
-import {Loading} from "../components/Loading";
+import { Link } from "react-router-dom";
+import { Loading } from "../components/Loading";
 
 const Search = () => {
-  const [users, setUsers] = useState([]);
+  const [users, setUsers] = useState<any[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   async function fetchUsers() {
+    if (!search.trim()) return;
     setLoading(true);
     setError("");
     try {
       const { data } = await axios.get("/api/user/all?search=" + search.trim());
-      console.log("Search string:", search);
-      console.log("Returned data:", data);
       setUsers(data.users);
-    } catch (error) {
+    } catch (error: any) {
       setError("Failed to fetch users");
     } finally {
       setLoading(false);
     }
   }
 
-  const handleKeyPress = (e) => {
+  const handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === "Enter") {
       fetchUsers();
     }
   };
 
   return (
-    <div className="flex flex-col items-center justify-center p-6 max-w-xl mx-auto">
-      <div className="w-full flex gap-2">
+    <div className="flex flex-col items-center p-4 sm:p-6 max-w-xl mx-auto pb-20 md:pb-10">
+      <div className="w-full flex gap-2 mt-4">
         <input
           type="text"
           placeholder="Search users"
@@ -50,18 +49,20 @@ const Search = () => {
       </div>
 
       <div className="w-full mt-6">
-        {loading && <p className="text-gray-500">
-          <Loading/>
-          </p>}
+        {loading && (
+          <div className="text-gray-500 flex justify-center">
+            <Loading />
+          </div>
+        )}
         {error && <p className="text-red-500">{error}</p>}
 
         {users.length > 0 ? (
           <div className="mt-4 space-y-2">
             {users.map((user) => (
-              <div className="flex items-center gap-3">
+              <div key={user._id} className="flex items-center gap-3 p-2 hover:bg-gray-50 rounded-lg transition-colors">
                 <Link to={`/user/${user._id}`}>
                   <img
-                    src={user.profilePic.url}
+                    src={user.profilePic?.url || "/default.jpg"}
                     alt="profile"
                     className="w-10 h-10 rounded-full object-cover ring-1 ring-offset-1"
                   />
@@ -72,17 +73,12 @@ const Search = () => {
                       {user.name}
                     </p>
                   </Link>
-                  <p className="text-xs text-gray-500">
-                    {/* <span>
-                      <TimeAgo date={user?.createdAt} />
-                    </span> */}
-                  </p>
                 </div>
               </div>
             ))}
           </div>
         ) : (
-          !loading && <p className="text-gray-400 mt-4">No users found</p>
+          !loading && search && <p className="text-gray-400 mt-4">No users found</p>
         )}
       </div>
     </div>

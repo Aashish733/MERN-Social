@@ -1,53 +1,25 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, FormEvent } from "react";
 import { ChatData } from "../../context/chatContext";
 import { UserData } from "../../context/userContext";
 import axios from "axios";
 import toast from "react-hot-toast";
 import { BsSend } from "react-icons/bs";
-import { FaStar, FaMagic, FaRedo, FaCommentDots, FaGlobe } from "react-icons/fa";
 import AIPopover from "../AIPopover";
 
-const MessageInput = ({ setMessages, selectedChat, disabled }) => {
+interface MessageInputProps {
+  setMessages: React.Dispatch<React.SetStateAction<any[]>>;
+  selectedChat: any;
+  disabled?: boolean;
+}
+
+const MessageInput: React.FC<MessageInputProps> = ({ setMessages, selectedChat, disabled }) => {
   const [textMessage, setTextMessage] = useState("");
   const { setChats } = ChatData();
   const { isAuth } = UserData();
 
-  // AI Popover state
-  const [aiPopoverOpen, setAiPopoverOpen] = useState(false);
-  const aiPopoverRef = useRef(null);
-  const inputRef = useRef(null);
-  // Add sparkle button ref for chat input
-  const aiButtonRef = useRef(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
-  // Close popover on outside click
-  useEffect(() => {
-    function handleClickOutside(event) {
-      if (
-        aiPopoverRef.current &&
-        !aiPopoverRef.current.contains(event.target) &&
-        !inputRef.current.contains(event.target)
-      ) {
-        setAiPopoverOpen(false);
-      }
-    }
-    if (aiPopoverOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-    } else {
-      document.removeEventListener("mousedown", handleClickOutside);
-    }
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [aiPopoverOpen]);
-
-  // Reset AI state when popover closes
-  useEffect(() => {
-    if (!aiPopoverOpen) {
-      setTextMessage("");
-    }
-  }, [aiPopoverOpen]);
-
-  const handleMessage = async (e) => {
+  const handleMessage = async (e: FormEvent) => {
     e.preventDefault();
     if (!textMessage.trim()) {
       return;
@@ -59,7 +31,7 @@ const MessageInput = ({ setMessages, selectedChat, disabled }) => {
       });
       setMessages((prevMessages) => [...prevMessages, apiResponse.data]);
       setTextMessage("");
-      setChats((prevChats) => {
+      setChats((prevChats: any[]) => {
         const updatedChatList = prevChats.map((chat) => {
           if (chat._id === selectedChat._id) {
             return {
@@ -74,8 +46,7 @@ const MessageInput = ({ setMessages, selectedChat, disabled }) => {
         });
         return updatedChatList;
       });
-      setAiPopoverOpen(false); // close popover on send
-    } catch (error) {
+    } catch (error: any) {
       console.log(error);
       toast.error(error.response?.data?.message || "Failed to send message");
     }
@@ -96,7 +67,7 @@ const MessageInput = ({ setMessages, selectedChat, disabled }) => {
             style={{WebkitAppearance: 'none'}}
             disabled={disabled}
           />
-          {isAuth && (
+          {isAuth && !disabled && (
             <AIPopover
               inputValue={textMessage}
               setInputValue={setTextMessage}
@@ -113,15 +84,6 @@ const MessageInput = ({ setMessages, selectedChat, disabled }) => {
         >
           <BsSend className="text-xl" />
         </button>
-        {/* AI Popover */}
-        {aiPopoverOpen && (
-          <AIPopover
-            inputValue={textMessage}
-            setInputValue={setTextMessage}
-            anchorRef={aiButtonRef}
-            inputRef={inputRef}
-          />
-        )}
       </form>
     </div>
   );

@@ -1,18 +1,32 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import axios from "axios";
 
+interface UserContextType {
+  loginUser: (email: string, password: string, getAllPosts: () => void) => Promise<void>;
+  fetchUser: () => Promise<void>;
+  user: any;
+  setUser: (user: any) => void;
+  isAuth: boolean;
+  setIsAuth: (isAuth: boolean) => void;
+  loading: boolean;
+  registerUser: (formData: any, navigate: any, getAllPosts: () => void) => Promise<void>;
+  logoutUser: () => Promise<void>;
+  followUser: (id: string, fetchUser?: () => void) => Promise<void>;
+  updateProfilePic: (id: string, formData: any, setFile: any) => Promise<void>;
+  updateProfileName: (id: string, name: string, setShowInput: React.Dispatch<React.SetStateAction<boolean>>) => Promise<void>;
+  updateProfileBio: (id: string, bio: string, setShowInput: React.Dispatch<React.SetStateAction<boolean>>) => Promise<void>;
+}
 
+const UserContext = createContext<UserContextType | undefined>(undefined);
 
-const UserContext = createContext();
-
-export const UserContextProvider = ({ children }) => {
-  const [user, setUser] = useState([]);
+export const UserContextProvider = ({ children }: { children: ReactNode }) => {
+  const [user, setUser] = useState<any>({});
   const [isAuth, setIsAuth] = useState(false);
   const [loading, setLoading] = useState(true);
 
     
-  async function registerUser(formData, navigate, getAllPosts) {
+  async function registerUser(formData: any, navigate: any, getAllPosts: () => void) {
     setLoading(true);
     try {
       const { data } = await axios.post("/api/auth/register", formData);
@@ -22,13 +36,13 @@ export const UserContextProvider = ({ children }) => {
       navigate("/"); 
       getAllPosts()
       setLoading(false);
-    } catch (error) {
+    } catch (error: any) {
       toast.error(error.response?.data?.message || "Registration failed");
     }
   }
 
 
-  async function loginUser(email, password, getAllPosts) {
+  async function loginUser(email: string, password: string, getAllPosts: () => void) {
     try {
       const { data } = await axios.post(
         "/api/auth/login",
@@ -39,7 +53,7 @@ export const UserContextProvider = ({ children }) => {
       setIsAuth(true);
       setUser(data.user);
       getAllPosts()
-    } catch (error) {
+    } catch (error: any) {
       toast.error(error.response.data.message);
     }
   }
@@ -52,7 +66,7 @@ export const UserContextProvider = ({ children }) => {
       toast.success(data.message);
       setIsAuth(false);
       setUser({});
-    } catch (error) {
+    } catch (error: any) {
       toast.error(error.response.data.message);
     }
   }
@@ -73,22 +87,13 @@ export const UserContextProvider = ({ children }) => {
     }
   }
 
-  // async function followUser(id, fetchUser) {
-  //     try {
-  //       const {data} =await axios.post(`/api/user/follow/${id}`)
-  //       toast.success(data.message);
-  //       fetchUser()
-  //     } catch (error) {
-  //       toast.error(error.response.data.message);
-  //     }
-  // }
-  const followUser = async (id, fetchUser) => {
+  const followUser = async (id: string, fetchUser?: () => void) => {
     try {
       const { data } = await axios.post(`/api/user/follow/${id}`);
       console.log("Follow success:", data);
       toast.success(data.message);
       if (fetchUser) fetchUser(); 
-    } catch (error) {
+    } catch (error: any) {
       console.error(
         "Follow user error:",
         error.response?.data || error.message
@@ -98,35 +103,35 @@ export const UserContextProvider = ({ children }) => {
   };
 
 
-  async function updateProfilePic(id, formData, setFile) {
+  async function updateProfilePic(id: string, formData: any, setFile: any) {
       try {
         const {data} =await axios.put('/api/user/'+id, formData)
         toast.success(data.message);
         setFile(null)
         fetchUser()
-      } catch (error) {
+      } catch (error: any) {
         toast.error(error.response.data.message);
 
       }
   }
   
-  async function updateProfileName(id, name, setShowInput) {
+  async function updateProfileName(id: string, name: string, setShowInput: React.Dispatch<React.SetStateAction<boolean>>) {
     try {
       const { data } = await axios.put("/api/user/" + id, {name});
       toast.success(data.message);
       setShowInput(false);
       fetchUser();
-    } catch (error) {
+    } catch (error: any) {
       toast.error(error.response.data.message);
     }
   }
-  async function updateProfileBio(id, bio, setShowInput) {
+  async function updateProfileBio(id: string, bio: string, setShowInput: React.Dispatch<React.SetStateAction<boolean>>) {
     try {
       const { data } = await axios.put("/api/user/" + id, {bio});
       toast.success(data.message);
       setShowInput(false);
       fetchUser();
-    } catch (error) {
+    } catch (error: any) {
       toast.error(error.response.data.message);
     }
   }
@@ -158,4 +163,8 @@ export const UserContextProvider = ({ children }) => {
   );
 };
 
-export const UserData = () => useContext(UserContext);
+export const UserData = () => {
+  const context = useContext(UserContext);
+  if (!context) return {} as UserContextType;
+  return context;
+};

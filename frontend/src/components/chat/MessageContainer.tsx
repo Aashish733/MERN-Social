@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { UserData } from "../../context/userContext";
 import axios from "axios";
 import { LoadingAnimation } from "../Loading";
@@ -6,20 +6,27 @@ import { LoadingAnimation } from "../Loading";
 import Message from "./Message";
 import MessageInput from "./MessageInput";
 import { SocketData } from "../../context/socketContext";
-import { useRef } from "react";
 
-const MessageContainer = ({ selectedChat, setChats, setSelectedChat }) => {
-  const [messages, setMessages] = useState([]);
+interface MessageContainerProps {
+  selectedChat: any;
+  setChats: React.Dispatch<React.SetStateAction<any[]>>;
+  setSelectedChat: (chat: any) => void;
+}
+
+const MessageContainer: React.FC<MessageContainerProps> = ({ selectedChat, setChats, setSelectedChat }) => {
+  const [messages, setMessages] = useState<any[]>([]);
   const { user } = UserData();
   const [loading, setLoading] = useState(false);
-  const{socket} =SocketData();
+  const { socket } = SocketData();
 
-  useEffect(()=>{
-    socket.on('newMessage', (message)=>{
-      if (selectedChat._id === message.chatId) {
+  useEffect(() => {
+    if (!socket) return;
+    
+    socket.on('newMessage', (message: any) => {
+      if (selectedChat?._id === message.chatId) {
         setMessages((prevMessages) => [...prevMessages, message]);
       }
-       setChats((prev) => {
+       setChats((prev: any[]) => {
          const updatedChat = prev.map((chat) => {
            if (chat._id === message.chatId) {
              return {
@@ -35,12 +42,13 @@ const MessageContainer = ({ selectedChat, setChats, setSelectedChat }) => {
          return updatedChat;
        });
     })
-    return ()=>{
+    return () => {
       socket.off('newMessage')
     }
-  },[socket, selectedChat])
+  }, [socket, selectedChat, setChats]);
 
   async function fetchMessages() {
+    if (!selectedChat) return;
     setLoading(true);
     try {
       const { data } = await axios.get(
@@ -58,13 +66,13 @@ const MessageContainer = ({ selectedChat, setChats, setSelectedChat }) => {
     if (selectedChat) fetchMessages();
   }, [selectedChat]);
 
-  const messageContainerRef =useRef(null)
+  const messageContainerRef = useRef<HTMLDivElement>(null)
 
-  useEffect(()=>{
-    if(messageContainerRef.current){
+  useEffect(() => {
+    if (messageContainerRef.current) {
       messageContainerRef.current.scrollTop = messageContainerRef.current.scrollHeight
     }
-  },[messages])
+  }, [messages])
 
   return (
     <div className="flex flex-col h-full w-full bg-gradient-to-b from-blue-50 via-white to-white md:rounded-2xl shadow-lg overflow-hidden">
@@ -83,7 +91,7 @@ const MessageContainer = ({ selectedChat, setChats, setSelectedChat }) => {
               </svg>
             </button>
             <img
-              src={selectedChat.users[0].profilePic.url}
+              src={selectedChat.users[0].profilePic?.url}
               alt="User"
               className="w-10 h-10 rounded-full object-cover border border-gray-200"
             />
@@ -98,13 +106,13 @@ const MessageContainer = ({ selectedChat, setChats, setSelectedChat }) => {
         )}
 
         {/* Chat Messages */}
-        <div className="flex-1 overflow-y-auto px-1 sm:px-4 py-3 bg-transparent space-y-2">
+        <div ref={messageContainerRef} className="flex-1 overflow-y-auto px-1 sm:px-4 py-3 bg-transparent space-y-2">
           {selectedChat && !loading ? (
             messages?.map((item) => (
               <Message
                 key={item._id || `${item.sender}-${item.timestamp || Math.random()}`}
                 message={item}
-                ownMessage={item.sender === user._id && true}
+                ownMessage={item.sender === user?._id}
               />
             ))
           ) : loading ? (

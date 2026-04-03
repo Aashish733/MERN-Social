@@ -1,8 +1,15 @@
-import React from 'react'
+import React from "react";
+import { Link } from "react-router-dom";
 
-const updateProfileModal = (onClose, title, value) => {
+interface ModalProps {
+  value: any[];
+  title: string;
+  onClose: () => void;
+}
+
+const Modal: React.FC<ModalProps> = ({ value, title, onClose }) => {
   return (
-    <div className="fixed inset-0 z-50 backdrop-blur-sm flex justify-center items-center">
+    <div className="fixed inset-0 z-50 backdrop-blur-sm flex justify-center items-center bg-black/30">
       <div className="bg-white p-6 rounded-lg w-full max-w-md relative shadow-lg">
         <button
           onClick={onClose}
@@ -23,20 +30,20 @@ const updateProfileModal = (onClose, title, value) => {
                 className="flex items-center space-x-3 hover:bg-gray-100 p-2 rounded"
               >
                 <img
-                  src={e.profilePic?.url}
+                  src={e.profilePic?.url || "/default.jpg"}
                   alt={e.name}
-                  className="w-10 h-10 rounded-full"
+                  className="w-10 h-10 rounded-full object-cover"
                 />
                 <span className="font-medium text-gray-800">{e.name}</span>
               </Link>
             ))
           ) : (
-            <p className="text-gray-500">No followers found.</p>
+            <p className="text-gray-500">No {title.toLowerCase()} found.</p>
           )}
         </div>
       </div>
     </div>
   );
-}
+};
 
-export default updateProfileModal
+export default Modal;

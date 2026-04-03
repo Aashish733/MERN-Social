@@ -12,14 +12,14 @@ export const isAuth = async(req, res, next) => {
             });
         }
 
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const decoded: any = jwt.verify(token, process.env.JWT_SECRET as string);
         if(!decoded) {
             return res.status(401).json({
                 success: false,
                 message: 'Not authorized, token invalid'
             });
         }
-        req.user = await User.findById(decoded.id);
+        (req as any).user = await User.findById(decoded.id);
         next();
     } catch (error) {
         res.status(401).json({

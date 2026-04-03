@@ -1,11 +1,15 @@
 import React, { useEffect, useState } from "react";
-import { ChatData } from "../context/chatContext.jsx";
+import { ChatData } from "../context/chatContext";
 import axios from "axios";
-import Chat from "../components/chat/Chat.jsx";
-import MessageContainer from "../components/chat/MessageContainer.jsx";
-import { SocketData } from "../context/socketContext.jsx";
+import Chat from "../components/chat/Chat";
+import MessageContainer from "../components/chat/MessageContainer";
+import { SocketData } from "../context/socketContext";
 
-const ChatPage = ({ user }) => {
+interface ChatPageProps {
+  user: any;
+}
+
+const ChatPage: React.FC<ChatPageProps> = ({ user }) => {
   const {
     chats,
     setChats,
@@ -14,7 +18,7 @@ const ChatPage = ({ user }) => {
     createChat,
   } = ChatData();
 
-  const [users, setUsers] = useState([]);
+  const [users, setUsers] = useState<any[]>([]);
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState(false);
 
@@ -44,7 +48,7 @@ const ChatPage = ({ user }) => {
     getAllChats();
   }, []);
 
-  async function createNewChat(id) {
+  async function createNewChat(id: string) {
     await createChat(id);
     setSearch(false);
     getAllChats();
@@ -54,7 +58,7 @@ const ChatPage = ({ user }) => {
   const { onlineUsers } = SocketData();
 
   return (
-    <div className="flex flex-col md:flex-row h-screen min-h-screen md:h-[90vh] mt-0 md:mt-4 rounded-none md:rounded-lg border-0 md:border border-gray-200 shadow-none md:shadow-md overflow-hidden bg-gray-100">
+    <div className="flex flex-col md:flex-row h-full max-h-[calc(100vh-64px)] md:max-h-screen overflow-hidden bg-gray-100">
       {/* Sidebar */}
       <div
         className={`w-full md:w-1/3 lg:w-1/4 border-r border-gray-300 bg-white p-4 space-y-4 ${
@@ -82,24 +86,24 @@ const ChatPage = ({ user }) => {
             />
             <div className="space-y-2 max-h-[calc(100vh-180px)] md:max-h-[calc(90vh-180px)] overflow-y-auto mt-3 pr-2 custom-scrollbar">
               {users && users.length > 0 ? (
-                users.map((user) => (
+                users.map((u: any) => (
                   <div
-                    key={user._id}
-                    onClick={() => createNewChat(user._id)}
+                    key={u._id}
+                    onClick={() => createNewChat(u._id)}
                     className="flex items-center gap-3 p-3 cursor-pointer hover:bg-blue-50 rounded-lg transition duration-200 ease-in-out"
                   >
                     <div className="relative">
                       <img
-                        src={user.profilePic.url}
-                        alt={user.name}
+                        src={u.profilePic?.url || "/default.jpg"}
+                        alt={u.name}
                         className="w-10 h-10 rounded-full object-cover border-2 border-gray-200"
                       />
-                      {onlineUsers.includes(user._id) && (
+                      {onlineUsers?.includes(u._id) && (
                         <span className="absolute bottom-0 right-0 block w-3 h-3 bg-green-500 rounded-full ring-2 ring-white"></span>
                       )}
                     </div>
                     <span className="text-base font-medium text-gray-800">
-                      {user.name}
+                      {u.name}
                     </span>
                   </div>
                 ))
@@ -112,13 +116,13 @@ const ChatPage = ({ user }) => {
           </>
         ) : (
           <div className="space-y-2 max-h-[calc(100vh-120px)] md:max-h-[calc(90vh-120px)] overflow-y-auto pr-2 custom-scrollbar">
-            {chats.length > 0 ? (
-              chats.map((item) => (
+            {chats && chats.length > 0 ? (
+              chats.map((item: any) => (
                 <Chat
                   key={item._id}
                   chat={item}
                   setSelectedChat={setSelectedChat}
-                  isOnline={onlineUsers.includes(item.users[0]._id)}
+                  isOnline={onlineUsers?.includes(item.users[0]?._id)}
                 />
               ))
             ) : (
@@ -152,7 +156,7 @@ const ChatPage = ({ user }) => {
                 d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H16.5m3.071-5.914a11.75 11.75 0 0 0-7.85-2.186 11.75 11.75 0 0 0-7.85 2.186m15.7 0a11.75 11.75 0 0 1-7.85 2.186 11.75 11.75 0 0 1-7.85-2.186m15.7 0a8.9 8.9 0 0 1 2.227 5.274c.159 1.547-.282 3.023-1.284 4.208-1.002 1.185-2.457 2.016-4.088 2.508M3.155 12.086a8.9 8.9 0 0 0-2.227 5.274c-.159 1.547.282 3.023 1.284 4.208 1.002 1.185 2.457 2.016 4.088 2.508m-.833-2.914a3.75 3.75 0 0 1-3.1-3.553c-.074-.95.176-1.921.688-2.73a.75.75 0 0 1 1.011-.157.75.75 0 0 1 .157 1.011 2.25 2.25 0 0 0-.466 1.476c-.052.492.11 1.016.48 1.393ZM19.645 19.333a3.75 3.75 0 0 1-3.1-3.553c-.074-.95.176-1.921.688-2.73a.75.75 0 0 1 1.011-.157.75.75 0 0 1 .157 1.011 2.25 2.25 0 0 0-.466 1.476c-.052.492.11 1.016.48 1.393Z"
               />
             </svg>
-            Hello 👋 {user.name}, select a chat to start conversation.
+            Hello 👋 {user?.name}, select a chat to start conversation.
             <p className="text-sm text-gray-500 mt-2">
               Or click "New Chat" to find users.
             </p>

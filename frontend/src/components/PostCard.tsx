@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef, FormEvent } from "react";
 import { BsChat, BsThreeDotsVertical } from "react-icons/bs";
 import { IoHeartOutline, IoHeartSharp } from "react-icons/io5";
 import TimeAgo from "react-timeago";
@@ -13,20 +13,27 @@ import { LoadingAnimation } from "./Loading";
 import { SocketData } from "../context/socketContext";
 import AIPopover from "./AIPopover";
 
-const PostCard = ({ type, post }) => {
+interface PostCardProps {
+  type: string;
+  post: any;
+}
+
+const PostCard: React.FC<PostCardProps> = ({ type, post }) => {
   const [isLike, setIsLike] = useState(false);
   const [showComment, setShowComment] = useState(false);
 
   const { user } = UserData();
-  const { likePost, addComment, deletePost, fetchPosts } = PostData();
+  const { likePost, addComment, deletePost, getAllPosts } = PostData();
 
   useEffect(() => {
-    for (let i = 0; i < post.likes.length; i++) {
-      if (post.likes[i] === user._id) {
-        setIsLike(true);
+    if (post.likes && user?._id) {
+      for (let i = 0; i < post.likes.length; i++) {
+        if (post.likes[i] === user._id) {
+          setIsLike(true);
+        }
       }
     }
-  }, [post, user._id]);
+  }, [post, user?._id]);
 
   const handleLike = async () => {
     likePost(post._id);
@@ -34,7 +41,7 @@ const PostCard = ({ type, post }) => {
   };
 
   const [comment, setComment] = useState("");
-  const addCommentHandler = (e) => {
+  const addCommentHandler = (e: FormEvent) => {
     e.preventDefault();
     if (!comment.trim()) return;
     addComment(post._id, comment, setComment);
@@ -62,9 +69,9 @@ const PostCard = ({ type, post }) => {
       toast.success(data.message);
       post.caption = caption;
       setShowInput(false);
-      fetchPosts();
+      getAllPosts();
       setCaptionLoading(false);
-    } catch (error) {
+    } catch (error: any) {
       toast.error(error.response.data.message);
       setCaptionLoading(false);
     }
@@ -72,12 +79,10 @@ const PostCard = ({ type, post }) => {
 
   const { onlineUsers } = SocketData();
 
-  // Add sparkle button ref for comment input
-  const aiButtonRef = useRef(null);
-  const commentInputRef = useRef(null);
+  const commentInputRef = useRef<HTMLInputElement>(null);
 
   return (
-    <div className="bg-white shadow-md rounded-2xl p-5 mb-6 max-w-2xl mx-auto border border-gray-100 hover:shadow-xl transition-all duration-300 ease-in-out">
+    <div className="bg-white shadow-none sm:shadow-md rounded-none sm:rounded-2xl p-3 sm:p-5 mb-0 sm:mb-6 max-w-2xl mx-auto border-b sm:border border-gray-100 hover:shadow-xl transition-all duration-300 ease-in-out">
       <SimpleModal isOpen={showModal} onClose={closeModal}>
         <div className="bg-white rounded-lg shadow-lg p-4 w-40 flex flex-col gap-3">
           <button
@@ -98,22 +103,22 @@ const PostCard = ({ type, post }) => {
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">
           <Link
-            to={`/user/${post.owner._id}`}
+            to={`/user/${post.owner?._id}`}
             className="relative flex items-center gap-2"
           >
             <img
-              src={post.owner.profilePic.url}
+              src={post.owner?.profilePic?.url}
               alt="profile"
               className="w-10 h-10 rounded-full object-cover ring-2 ring-blue-400 ring-offset-2 hover:ring-blue-600 transition-all duration-200"
             />
-            {onlineUsers.includes(post.owner._id) && (
+            {onlineUsers?.includes(post.owner?._id) && (
               <span className="absolute bottom-0 right-0 block h-3 w-3 rounded-full bg-green-500 ring-2 ring-white"></span>
             )}
           </Link>
           <div>
-            <Link to={`/user/${post.owner._id}`}>
+            <Link to={`/user/${post.owner?._id}`}>
               <p className="font-semibold text-gray-800 hover:text-blue-600 transition-colors cursor-pointer">
-                {post.owner.name}
+                {post.owner?.name}
               </p>
             </Link>
             <p className="text-xs text-gray-500">
@@ -123,7 +128,7 @@ const PostCard = ({ type, post }) => {
             </p>
           </div>
         </div>
-        {post.owner._id === user._id && (
+        {post.owner?._id === user?._id && (
           <button
             onClick={() => setShowModal(true)}
             className="text-gray-400 hover:text-gray-600 transition-colors p-2 rounded-full hover:bg-gray-100"
@@ -143,7 +148,7 @@ const PostCard = ({ type, post }) => {
           />
         ) : (
           <video controls className="w-full h-auto max-h-[500px] object-cover">
-            <source src={post.post.url} type="video/mp4" />
+            <source src={post.post?.url} type="video/mp4" />
             Your browser does not support the video tag.
           </video>
         )}
@@ -153,10 +158,9 @@ const PostCard = ({ type, post }) => {
       {showInput ? (
         <>
           <textarea
-            typeof="text"
             value={caption}
             onChange={(e) => setCaption(e.target.value)}
-            rows="1"
+            rows={1}
             autoFocus
             placeholder="Update Your caption"
             className="w-full resize-none border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-1 focus:ring-blue-400"
@@ -196,7 +200,7 @@ const PostCard = ({ type, post }) => {
               <IoHeartOutline />
             )}
           </span>
-          <span className="text-sm font-medium">{post.likes.length} Likes</span>
+          <span className="text-sm font-medium">{post.likes?.length} Likes</span>
         </button>
         <button
           onClick={() => setShowComment(!showComment)}
@@ -204,7 +208,7 @@ const PostCard = ({ type, post }) => {
         >
           <BsChat />
           <span className="text-sm font-medium">
-            {post.comments.length} Comment
+            {post.comments?.length} Comment
           </span>
         </button>
         <button className="flex-1 flex items-center justify-center gap-2 text-gray-600 hover:text-green-500 transition-colors py-1 rounded-lg hover:bg-gray-50">
@@ -230,13 +234,12 @@ const PostCard = ({ type, post }) => {
       {showComment && (
         <div className="mt-4 space-y-3 max-h-96 overflow-y-auto pr-2">
           {post.comments && post.comments.length > 0 ? (
-            post.comments.map((comment) => (
+            post.comments.map((comment: any) => (
               <Comment
                 key={comment._id}
                 comment={comment}
                 user={user}
-                id={comment._id}
-                owner={post.owner._id}
+                owner={post.owner?._id}
                 postId={post._id}
               />
             ))
@@ -256,11 +259,10 @@ const PostCard = ({ type, post }) => {
               style={{ paddingLeft: 48 }}
             />
             {/* Sparkle Button (AI Popover Trigger) */}
-            <div className="absolute top-1 left-2 z-10" ref={aiButtonRef}>
+            <div className="absolute top-1 left-2 z-10">
               <AIPopover
                 inputValue={comment}
                 setInputValue={setComment}
-                anchorRef={aiButtonRef}
                 inputRef={commentInputRef}
                 position="bottom"
               />
@@ -280,7 +282,14 @@ const PostCard = ({ type, post }) => {
 
 export default PostCard;
 
-const Comment = ({ comment, user, owner, postId }) => {
+interface CommentProps {
+  comment: any;
+  user: any;
+  owner: string;
+  postId: string;
+}
+
+const Comment: React.FC<CommentProps> = ({ comment, user, owner, postId }) => {
   if (!comment?.user) return null;
 
   const { deleteComment } = PostData();

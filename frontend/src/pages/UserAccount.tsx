@@ -1,17 +1,21 @@
 import { useEffect, useState } from "react";
 import { UserData } from "../context/userContext";
-import { useNavigate, useParams } from "react-router";
+import { useNavigate, useParams } from "react-router-dom";
 import { PostData } from "../context/postContext";
 import PostCard from "../components/PostCard";
 import axios from "axios";
 import { Loading } from "../components/Loading";
 import Modal from "../components/Modal";
 
-const UserAccount = ({ user: loggedInUser }) => {
+interface UserAccountProps {
+  user: any;
+}
+
+const UserAccount: React.FC<UserAccountProps> = ({ user: loggedInUser }) => {
   const navigate = useNavigate();
-  const { logoutUser } = UserData();
+  const { logoutUser, followUser } = UserData();
   const { posts, reels } = PostData();
-  const [user, setUser] = useState({
+  const [user, setUser] = useState<any>({
     followers: [],
     followings: [],
   });
@@ -25,11 +29,12 @@ const UserAccount = ({ user: loggedInUser }) => {
      
       setUser(data.user);
       setLoading(false);
-    } catch (error) {
+    } catch (error: any) {
       console.log("Error fetching user:", error.response || error.message);
       setLoading(false);
     }
   }
+
   useEffect(() => {
     if (params.id) {
       fetchUser();
@@ -38,50 +43,52 @@ const UserAccount = ({ user: loggedInUser }) => {
 
   const [activeTab, setActiveTab] = useState("posts");
 
-  let myPosts = posts?.filter((post) => post.owner._id === user._id) || [];
-  let myReels = reels?.filter((reel) => reel.owner._id === user._id) || [];
+  let myPosts = posts?.filter((post: any) => post.owner?._id === user?._id) || [];
+  let myReels = reels?.filter((reel: any) => reel.owner?._id === user?._id) || [];
 
   const handleLogout = () => {
     logoutUser();
     navigate("/login");
   };
- 
 
   const [followed, setFollowed] = useState(false);
-  const { followUser } = UserData();
+  
   const followHandler = () => {
     setFollowed(!followed);
     followUser(user._id, fetchUser);
   };
 
-  const followers = user.followers;
+  const followers = user?.followers;
   
   useEffect(() => {
-    if (followers && followers.includes(loggedInUser._id)) {
+    if (followers && loggedInUser?._id && followers.includes(loggedInUser._id)) {
       setFollowed(true);
+    } else {
+      setFollowed(false);
     }
-  }, [user]);
+  }, [user, loggedInUser?._id]);
 
-    
-  const [showFollower, setShowFollower]=useState(false)
+  const [showFollower, setShowFollower] = useState(false)
   const [showFollowing, setShowFollowing] = useState(false);
-    const [followersData, setFollowersData] = useState([])
-    const [followingsData, setFollowingsData] = useState([])
+  const [followersData, setFollowersData] = useState<any[]>([])
+  const [followingsData, setFollowingsData] = useState<any[]>([])
 
   async function followData() {
+    if (!user?._id) return;
     try {
-        const {data} = await axios.get(`/api/user/followData/${user._id}`)
-
-        console.log("Follow data:", data);
+        const { data } = await axios.get(`/api/user/followData/${user._id}`)
         setFollowersData(data.followers);
         setFollowingsData(data.followings);
-    } catch (error) {
+    } catch (error: any) {
         console.log("Error fetching follow data:", error.response || error.message);
     }
   }
-  useEffect(()=>{
-    followData()
-  },[user])
+
+  useEffect(() => {
+    if (user?._id) {
+      followData();
+    }
+  }, [user?._id]);
 
   return (
     <>
@@ -90,7 +97,7 @@ const UserAccount = ({ user: loggedInUser }) => {
       ) : (
         <>
           {user && (
-            <div className="min-h-screen bg-gray-100 flex flex-col items-center py-10 px-4">
+            <div className="min-h-screen bg-gray-100 flex flex-col items-center py-5 sm:py-10 px-0 sm:px-4 pb-20 md:pb-10">
               {showFollower && (
                 <Modal
                   value={followersData}
@@ -131,7 +138,7 @@ const UserAccount = ({ user: loggedInUser }) => {
                       onClick={() => setShowFollower(true)}
                     >
                       <p className="text-sm text-gray-700 font-medium">
-                        {user.followers.length}
+                        {user.followers?.length || 0}
                       </p>
                       <span className="text-gray-500 text-xs">Followers</span>
                     </div>
@@ -140,11 +147,11 @@ const UserAccount = ({ user: loggedInUser }) => {
                       onClick={() => setShowFollowing(true)}
                     >
                       <p className="text-sm text-gray-700 font-medium">
-                        {user.followings.length}
+                        {user.followings?.length || 0}
                       </p>
                       <span className="text-gray-500 text-xs">Following</span>
                     </div>
-                    {user._id !== loggedInUser._id && (
+                    {user._id !== loggedInUser?._id && (
                       <button
                         onClick={followHandler}
                         className="cursor-pointer bg-blue-500 text-white py-2 px-6 rounded-lg hover:bg-blue-600 transition duration-300"
@@ -153,7 +160,7 @@ const UserAccount = ({ user: loggedInUser }) => {
                       </button>
                     )}
                   </div>
-                  {user._id === loggedInUser._id && (
+                  {user._id === loggedInUser?._id && (
                     <button
                       onClick={handleLogout}
                       className="mt-6 bg-red-500 text-white py-2 px-6 rounded-lg hover:bg-red-600 transition duration-300"
@@ -196,7 +203,7 @@ const UserAccount = ({ user: loggedInUser }) => {
                   </h2>
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                     {myPosts.length > 0 ? (
-                      myPosts.map((post) => (
+                      myPosts.map((post: any) => (
                         <PostCard key={post._id} post={post} type={"post"} />
                       ))
                     ) : (
@@ -213,7 +220,7 @@ const UserAccount = ({ user: loggedInUser }) => {
                   </h2>
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                     {myReels.length > 0 ? (
-                      myReels.map((reel) => (
+                      myReels.map((reel: any) => (
                         <PostCard key={reel._id} post={reel} type={"reel"} />
                       ))
                     ) : (

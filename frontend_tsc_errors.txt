@@ -1,0 +1,94 @@
+﻿frontend/src/App.tsx(17,11): error TS2339: Property 'loading' does not exist on type '{}'.
+frontend/src/App.tsx(17,20): error TS2339: Property 'isAuth' does not exist on type '{}'.
+frontend/src/App.tsx(17,28): error TS2339: Property 'user' does not exist on type '{}'.
+frontend/src/components/AddPost.tsx(13,11): error TS2339: Property 'addPost' does not exist on type '{}'.
+frontend/src/components/AddPost.tsx(13,20): error TS2339: Property 'addLoading' does not exist on type '{}'.
+frontend/src/components/AddPost.tsx(14,11): error TS2339: Property 'user' does not exist on type '{}'.
+frontend/src/components/AddPost.tsx(24,21): error TS2345: Argument of type 'string | ArrayBuffer' is not assignable to parameter of type 'SetStateAction<string>'.
+  Type 'ArrayBuffer' is not assignable to type 'SetStateAction<string>'.
+frontend/src/components/AddPost.tsx(57,15): error TS2322: Type 'string' is not assignable to type 'number'.
+frontend/src/components/AddPost.tsx(67,17): error TS2322: Type '{ inputValue: string; setInputValue: Dispatch<SetStateAction<string>>; anchorRef: RefObject<any>; inputRef: RefObject<any>; position: string; }' is not assignable to type 'IntrinsicAttributes & { inputValue: any; setInputValue: any; inputRef: any; className?: string; position?: string; onTrigger: any; }'.
+  Property 'anchorRef' does not exist on type 'IntrinsicAttributes & { inputValue: any; setInputValue: any; inputRef: any; className?: string; position?: string; onTrigger: any; }'.
+frontend/src/components/AIPopover.tsx(347,10): error TS2739: Type '{ children: Element; }' is missing the following properties from type '{ children: any; open: any; setOpen: any; }': open, setOpen
+frontend/src/components/AIPopover.tsx(359,12): error TS2739: Type '{ children: Element; className: string; position: string; }' is missing the following properties from type '{ [x: string]: any; children: any; open: any; setOpen: any; className?: string; style?: {}; position?: string; }': open, setOpen
+frontend/src/components/chat/Chat.tsx(6,11): error TS2339: Property 'user' does not exist on type '{}'.
+frontend/src/components/chat/Chat.tsx(6,31): error TS2339: Property 'selectedChat' does not exist on type '{}'.
+frontend/src/components/chat/MessageContainer.tsx(13,11): error TS2339: Property 'user' does not exist on type '{}'.
+frontend/src/components/chat/MessageContainer.tsx(15,9): error TS2339: Property 'socket' does not exist on type '{}'.
+frontend/src/components/chat/MessageInput.tsx(12,11): error TS2339: Property 'setChats' does not exist on type '{}'.
+frontend/src/components/chat/MessageInput.tsx(13,11): error TS2339: Property 'isAuth' does not exist on type '{}'.
+frontend/src/components/chat/MessageInput.tsx(100,14): error TS2741: Property 'onTrigger' is missing in type '{ inputValue: string; setInputValue: Dispatch<SetStateAction<string>>; inputRef: RefObject<any>; className: string; position: string; }' but required in type '{ inputValue: any; setInputValue: any; inputRef: any; className?: string; position?: string; onTrigger: any; }'.
+frontend/src/components/chat/MessageInput.tsx(121,13): error TS2322: Type '{ inputValue: string; setInputValue: Dispatch<SetStateAction<string>>; anchorRef: RefObject<any>; inputRef: RefObject<any>; }' is not assignable to type 'IntrinsicAttributes & { inputValue: any; setInputValue: any; inputRef: any; className?: string; position?: string; onTrigger: any; }'.
+  Property 'anchorRef' does not exist on type 'IntrinsicAttributes & { inputValue: any; setInputValue: any; inputRef: any; className?: string; position?: string; onTrigger: any; }'.
+frontend/src/components/NavigationBar.tsx(16,10): error TS2339: Property 'user' does not exist on type '{}'.
+frontend/src/components/PostCard.tsx(20,11): error TS2339: Property 'user' does not exist on type '{}'.
+frontend/src/components/PostCard.tsx(21,11): error TS2339: Property 'likePost' does not exist on type '{}'.
+frontend/src/components/PostCard.tsx(21,21): error TS2339: Property 'addComment' does not exist on type '{}'.
+frontend/src/components/PostCard.tsx(21,33): error TS2339: Property 'deletePost' does not exist on type '{}'.
+frontend/src/components/PostCard.tsx(21,45): error TS2339: Property 'fetchPosts' does not exist on type '{}'.
+frontend/src/components/PostCard.tsx(73,11): error TS2339: Property 'onlineUsers' does not exist on type '{}'.
+frontend/src/components/PostCard.tsx(159,13): error TS2322: Type 'string' is not assignable to type 'number'.
+frontend/src/components/PostCard.tsx(238,17): error TS2322: Type '{ key: any; comment: any; user: any; id: any; owner: any; postId: any; }' is not assignable to type 'IntrinsicAttributes & { comment: any; user: any; owner: any; postId: any; }'.
+  Property 'id' does not exist on type 'IntrinsicAttributes & { comment: any; user: any; owner: any; postId: any; }'.
+frontend/src/components/PostCard.tsx(263,17): error TS2322: Type '{ inputValue: string; setInputValue: Dispatch<SetStateAction<string>>; anchorRef: RefObject<any>; inputRef: RefObject<any>; position: string; }' is not assignable to type 'IntrinsicAttributes & { inputValue: any; setInputValue: any; inputRef: any; className?: string; position?: string; onTrigger: any; }'.
+  Property 'anchorRef' does not exist on type 'IntrinsicAttributes & { inputValue: any; setInputValue: any; inputRef: any; className?: string; position?: string; onTrigger: any; }'.
+frontend/src/components/PostCard.tsx(286,11): error TS2339: Property 'deleteComment' does not exist on type '{}'.
+frontend/src/components/ui/popover.tsx(9,41): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Object literal may only specify known properties, and 'open' does not exist in type 'Partial<unknown> & Attributes'.
+frontend/src/components/ui/popover.tsx(30,22): error TS2554: Expected 1 arguments, but got 0.
+frontend/src/components/ui/popover.tsx(43,53): error TS2339: Property 'contains' does not exist on type 'unknown'.
+frontend/src/components/ui/popover.tsx(53,7): error TS2322: Type 'RefObject<unknown>' is not assignable to type 'Ref<HTMLDivElement>'.
+  Type 'RefObject<unknown>' is not assignable to type 'RefObject<HTMLDivElement>'.
+    Type '{}' is missing the following properties from type 'HTMLDivElement': align, addEventListener, removeEventListener, accessKey, and 319 more.
+frontend/src/components/updateProfileModal.tsx(19,16): error TS2304: Cannot find name 'Link'.
+frontend/src/components/updateProfileModal.tsx(31,17): error TS2304: Cannot find name 'Link'.
+frontend/src/context/chatContext.tsx(5,20): error TS2554: Expected 1 arguments, but got 0.
+frontend/src/context/postContext.tsx(5,20): error TS2554: Expected 1 arguments, but got 0.
+frontend/src/context/socketContext.tsx(7,22): error TS2554: Expected 1 arguments, but got 0.
+frontend/src/context/socketContext.tsx(13,12): error TS2339: Property 'user' does not exist on type '{}'.
+frontend/src/context/socketContext.tsx(33,11): error TS2448: Block-scoped variable 'socket' used before its declaration.
+frontend/src/context/socketContext.tsx(34,9): error TS2448: Block-scoped variable 'socket' used before its declaration.
+frontend/src/context/userContext.tsx(7,21): error TS2554: Expected 1 arguments, but got 0.
+frontend/src/context/userContext.tsx(54,15): error TS2345: Argument of type '{}' is not assignable to parameter of type 'SetStateAction<any[]>'.
+  Type '{}' is not assignable to type '(prevState: any[]) => any[]'.
+    Type '{}' provides no match for the signature '(prevState: any[]): any[]'.
+frontend/src/main.tsx(3,8): error TS2882: Cannot find module or type declarations for side-effect import of './index.css'.
+frontend/src/pages/Account.tsx(14,11): error TS2339: Property 'logoutUser' does not exist on type '{}'.
+frontend/src/pages/Account.tsx(14,23): error TS2339: Property 'fetchUser' does not exist on type '{}'.
+frontend/src/pages/Account.tsx(14,34): error TS2339: Property 'updateProfilePic' does not exist on type '{}'.
+frontend/src/pages/Account.tsx(14,52): error TS2339: Property 'updateProfileName' does not exist on type '{}'.
+frontend/src/pages/Account.tsx(14,71): error TS2339: Property 'updateProfileBio' does not exist on type '{}'.
+frontend/src/pages/Account.tsx(15,11): error TS2339: Property 'posts' does not exist on type '{}'.
+frontend/src/pages/Account.tsx(15,18): error TS2339: Property 'reels' does not exist on type '{}'.
+frontend/src/pages/Account.tsx(15,24): error TS2339: Property 'loading' does not exist on type '{}'.
+frontend/src/pages/Account.tsx(27,10): error TS2339: Property 'followUser' does not exist on type '{}'.
+frontend/src/pages/ChatPage.tsx(10,5): error TS2339: Property 'chats' does not exist on type '{}'.
+frontend/src/pages/ChatPage.tsx(11,5): error TS2339: Property 'setChats' does not exist on type '{}'.
+frontend/src/pages/ChatPage.tsx(12,5): error TS2339: Property 'selectedChat' does not exist on type '{}'.
+frontend/src/pages/ChatPage.tsx(13,5): error TS2339: Property 'setSelectedChat' does not exist on type '{}'.
+frontend/src/pages/ChatPage.tsx(14,5): error TS2339: Property 'createChat' does not exist on type '{}'.
+frontend/src/pages/ChatPage.tsx(54,11): error TS2339: Property 'onlineUsers' does not exist on type '{}'.
+frontend/src/pages/Home.tsx(8,11): error TS2339: Property 'posts' does not exist on type '{}'.
+frontend/src/pages/Home.tsx(8,18): error TS2339: Property 'loading' does not exist on type '{}'.
+frontend/src/pages/Login.tsx(14,10): error TS2339: Property 'loginUser' does not exist on type '{}'.
+frontend/src/pages/Login.tsx(15,10): error TS2339: Property 'getAllPosts' does not exist on type '{}'.
+frontend/src/pages/Reels.tsx(8,10): error TS2339: Property 'reels' does not exist on type '{}'.
+frontend/src/pages/Reels.tsx(8,17): error TS2339: Property 'loading' does not exist on type '{}'.
+frontend/src/pages/Reels.tsx(16,30): error TS2741: Property 'type' is missing in type '{ key: any; post: any; }' but required in type '{ type: any; post: any; }'.
+frontend/src/pages/Register.tsx(18,12): error TS2339: Property 'registerUser' does not exist on type '{}'.
+frontend/src/pages/Register.tsx(19,12): error TS2339: Property 'getAllPosts' does not exist on type '{}'.
+frontend/src/pages/UserAccount.tsx(12,11): error TS2339: Property 'logoutUser' does not exist on type '{}'.
+frontend/src/pages/UserAccount.tsx(13,11): error TS2339: Property 'posts' does not exist on type '{}'.
+frontend/src/pages/UserAccount.tsx(13,18): error TS2339: Property 'reels' does not exist on type '{}'.
+frontend/src/pages/UserAccount.tsx(41,65): error TS2339: Property '_id' does not exist on type '{ followers: any[]; followings: any[]; }'.
+frontend/src/pages/UserAccount.tsx(42,65): error TS2339: Property '_id' does not exist on type '{ followers: any[]; followings: any[]; }'.
+frontend/src/pages/UserAccount.tsx(51,11): error TS2339: Property 'followUser' does not exist on type '{}'.
+frontend/src/pages/UserAccount.tsx(54,21): error TS2339: Property '_id' does not exist on type '{ followers: any[]; followings: any[]; }'.
+frontend/src/pages/UserAccount.tsx(73,69): error TS2339: Property '_id' does not exist on type '{ followers: any[]; followings: any[]; }'.
+frontend/src/pages/UserAccount.tsx(114,33): error TS2339: Property 'profilePic' does not exist on type '{ followers: any[]; followings: any[]; }'.
+frontend/src/pages/UserAccount.tsx(121,29): error TS2339: Property 'name' does not exist on type '{ followers: any[]; followings: any[]; }'.
+frontend/src/pages/UserAccount.tsx(123,64): error TS2339: Property 'email' does not exist on type '{ followers: any[]; followings: any[]; }'.
+frontend/src/pages/UserAccount.tsx(125,29): error TS2339: Property 'gender' does not exist on type '{ followers: any[]; followings: any[]; }'.
+frontend/src/pages/UserAccount.tsx(147,27): error TS2339: Property '_id' does not exist on type '{ followers: any[]; followings: any[]; }'.
+frontend/src/pages/UserAccount.tsx(156,25): error TS2339: Property '_id' does not exist on type '{ followers: any[]; followings: any[]; }'.

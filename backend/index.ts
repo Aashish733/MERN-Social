@@ -50,7 +50,7 @@ const PORT = process.env.PORT || 7000;
 app.get("/api/chats", isAuth, async (req, res) => {
   try {
     const chats = await Chat.find({
-      users: req.user._id,
+      users: (req as any).user._id,
     }).populate({
       path: "users",
       select: "name profilePic",
@@ -59,7 +59,7 @@ app.get("/api/chats", isAuth, async (req, res) => {
     // Remove current user from each chat's users array
     const filteredChats = chats.map((chat) => {
       const otherUsers = chat.users.filter(
-        (user) => user._id.toString() !== req.user._id.toString()
+        (user: any) => user._id.toString() !== (req as any).user._id.toString()
       );
       return {
         ...chat.toObject(),

@@ -4,8 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "start": "node backend/index.js",
-    "dev": "nodemon backend/index.js",
+    "start": "node --import tsx backend/index.ts",
+    "dev": "nodemon --exec tsx backend/index.ts",
     "build": "npm install && cd frontend && npm install && npm run build"
   },
   "keywords": [],
@@ -28,6 +28,14 @@
     "tailwind-merge": "^3.3.1"
   },
   "devDependencies": {
-    "nodemon": "^3.1.10"
+    "@types/bcrypt": "^6.0.0",
+    "@types/cookie-parser": "^1.4.10",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/multer": "^2.1.0",
+    "@types/node": "^25.5.2",
+    "nodemon": "^3.1.10",
+    "tsx": "^4.21.0",
+    "typescript": "^6.0.2"
   }
 }

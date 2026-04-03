@@ -1,12 +1,21 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, ReactNode } from "react";
 import { Popover, PopoverTrigger, PopoverContent } from "./ui/popover";
 import axios from "axios";
 import { HiOutlineSparkles } from "react-icons/hi2";
 import ReactDOM from "react-dom";
 
-const AIPopover = ({ inputValue, setInputValue, inputRef, className = "", position = "bottom", onTrigger }) => {
+interface AIPopoverProps {
+  inputValue: string;
+  setInputValue: (val: string) => void;
+  inputRef?: React.RefObject<HTMLTextAreaElement | HTMLInputElement | null>;
+  className?: string;
+  position?: "top" | "bottom";
+  onTrigger?: () => void;
+}
+
+const AIPopover: React.FC<AIPopoverProps> = ({ inputValue, setInputValue, inputRef, className = "", position = "bottom", onTrigger }) => {
   const [popoverOpen, setPopoverOpen] = useState(false);
-  const [modal, setModal] = useState(null); // which modal is open
+  const [modal, setModal] = useState<string | null>(null); // which modal is open
   const [tone, setTone] = useState("friendly"); // for rewrite
   const [targetLanguage, setTargetLanguage] = useState("English"); // for translate
   const [result, setResult] = useState("");
@@ -30,7 +39,7 @@ const AIPopover = ({ inputValue, setInputValue, inputRef, className = "", positi
     try {
       const { data } = await axios.post("/api/ai/grammar-correct", { message: inputValue });
       setResult(data.suggestion);
-    } catch (err) {
+    } catch (err: any) {
       setError(err.response?.data?.message || "AI error");
     } finally {
       setLoading(false);
@@ -45,7 +54,7 @@ const AIPopover = ({ inputValue, setInputValue, inputRef, className = "", positi
     try {
       const { data } = await axios.post("/api/ai/rewrite", { message: inputValue, tone });
       setResult(data.suggestion);
-    } catch (err) {
+    } catch (err: any) {
       setError(err.response?.data?.message || "AI error");
     } finally {
       setLoading(false);
@@ -62,7 +71,7 @@ const AIPopover = ({ inputValue, setInputValue, inputRef, className = "", positi
       const messagesArr = inputValue.split("\n").map(m => m.trim()).filter(Boolean);
       const { data } = await axios.post("/api/ai/summarize", { messages: messagesArr });
       setResult(data.summary);
-    } catch (err) {
+    } catch (err: any) {
       setError(err.response?.data?.message || "AI error");
     } finally {
       setLoading(false);
@@ -77,7 +86,7 @@ const AIPopover = ({ inputValue, setInputValue, inputRef, className = "", positi
     try {
       const { data } = await axios.post("/api/ai/smart-reply", { message: inputValue });
       setResult(Array.isArray(data.replies) ? data.replies.join("\n") : data.replies);
-    } catch (err) {
+    } catch (err: any) {
       setError(err.response?.data?.message || "AI error");
     } finally {
       setLoading(false);
@@ -92,7 +101,7 @@ const AIPopover = ({ inputValue, setInputValue, inputRef, className = "", positi
     try {
       const { data } = await axios.post("/api/ai/translate", { message: inputValue, targetLanguage });
       setResult(data.translation);
-    } catch (err) {
+    } catch (err: any) {
       setError(err.response?.data?.message || "AI error");
     } finally {
       setLoading(false);
@@ -100,11 +109,17 @@ const AIPopover = ({ inputValue, setInputValue, inputRef, className = "", positi
   };
 
   // Modal wrapper
-  function AIModal({ title, onClose, children, autoFocusSelector }) {
-    const modalRef = useRef(null);
+  interface AIModalProps {
+    title: string;
+    onClose: () => void;
+    children: ReactNode;
+    autoFocusSelector?: string;
+  }
+  function AIModal({ title, onClose, children, autoFocusSelector }: AIModalProps) {
+    const modalRef = useRef<HTMLDivElement>(null);
     useEffect(() => {
       if (modalRef.current && autoFocusSelector) {
-        const el = modalRef.current.querySelector(autoFocusSelector);
+        const el = modalRef.current.querySelector(autoFocusSelector) as HTMLElement | null;
         if (el) el.focus();
       }
     }, [autoFocusSelector]);
@@ -369,4 +384,4 @@ const AIPopover = ({ inputValue, setInputValue, inputRef, className = "", positi
   );
 };
 
-export default AIPopover; 
+export default AIPopover;

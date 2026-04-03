@@ -1,10 +1,18 @@
 import React from "react";
 import { UserData } from "../../context/userContext";
+import { ChatData } from "../../context/chatContext";
 import { BsCheck2All } from "react-icons/bs";
 
-const Chat = ({ chat, setSelectedChat, isOnline }) => {
-  const { user: loggedInUser, selectedChat } = UserData();
-  let user;
+interface ChatProps {
+  chat: any;
+  setSelectedChat: (chat: any) => void;
+  isOnline: boolean;
+}
+
+const Chat: React.FC<ChatProps> = ({ chat, setSelectedChat, isOnline }) => {
+  const { user: loggedInUser } = UserData();
+  const { selectedChat } = ChatData();
+  let user: any;
   if (chat) user = chat.users[0];
 
   // Determine if this chat is the active/selected chat
@@ -20,7 +28,7 @@ const Chat = ({ chat, setSelectedChat, isOnline }) => {
         >
           <div className="relative">
             <img
-              src={user.profilePic.url}
+              src={user.profilePic?.url}
               alt="user"
               className="w-12 h-12 rounded-full object-cover border-2 border-gray-200 shadow-sm"
             />
@@ -33,7 +41,7 @@ const Chat = ({ chat, setSelectedChat, isOnline }) => {
               {user.name}
             </span>
             <div className="text-xs text-gray-500 flex items-center gap-1 truncate max-w-full">
-              {loggedInUser._id === chat.latestMessage?.sender && (
+              {loggedInUser?._id === chat.latestMessage?.sender && (
                 <BsCheck2All className="text-blue-500 flex-shrink-0 size-4" />
               )}
               <span className="truncate">

@@ -1,12 +1,11 @@
 import React from "react";
 import AddPost from "../components/AddPost";
 import PostCard from "../components/PostCard";
-import { PostData } from '../context/postContext'; // Import PostData instead of UserData
-import {Loading} from "../components/Loading";
+import { PostData } from '../context/postContext';
+import { Loading } from "../components/Loading";
 
-const Home = () => {
+const Home: React.FC = () => {
   const { posts, loading } = PostData(); 
- 
 
   return (
    <>
@@ -15,14 +14,14 @@ const Home = () => {
       (<Loading/>
 
       ):(
-         <div>
+         <div className="max-w-2xl mx-auto w-full px-4 pt-4">
       <AddPost type={"post"} />
       {posts && posts.length > 0 ? (
-        posts.map((post) => (
+        posts.map((post: any) => (
           <PostCard
             key={post._id}
             type={"post"}
-            post={post} // Pass the entire post object
+            post={post}
           />
         ))
       ) : (

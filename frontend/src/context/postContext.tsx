@@ -1,13 +1,26 @@
 import axios from "axios";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import toast from "react-hot-toast";
 
-const PostContext =createContext();
+interface PostContextType {
+  getAllPosts: () => Promise<void>;
+  reels: any[];
+  posts: any[];
+  addPost: (formData: any, setFile: (val: any) => void, setCaption: (val: string) => void, setFilePrev: (val: string) => void, type: string) => Promise<void>;
+  likePost: (id: string) => Promise<void>;
+  addComment: (id: string, comment: string, setComment: (val: string) => void) => Promise<void>;
+  loading: boolean;
+  addLoading: boolean;
+  deletePost: (id: string) => Promise<void>;
+  deleteComment: (postId: string, commentId: string) => Promise<void>;
+}
 
-export const PostContextProvider =({children})=>{
+const PostContext = createContext<PostContextType | undefined>(undefined);
 
-    const [posts, setPosts] = useState([]);
-    const [reels, setReels] = useState([]);
+export const PostContextProvider = ({ children }: { children: ReactNode }) => {
+
+    const [posts, setPosts] = useState<any[]>([]);
+    const [reels, setReels] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [isLoading, setIsLoading] = useState(false);
     const [lastCallTime, setLastCallTime] = useState(0);
@@ -27,7 +40,7 @@ export const PostContextProvider =({children})=>{
         setLastCallTime(now);
 
         try {
-            const {data} =await axios.get("/api/post/all")
+            const {data} = await axios.get("/api/post/all")
 
             setPosts(data.posts);
             setReels(data.reels);
@@ -40,20 +53,20 @@ export const PostContextProvider =({children})=>{
         }
     }   
 
-    async function likePost(id) {
+    async function likePost(id: string) {
         try {
-          const {data} =await axios.post(`/api/post/like/${id}`)
+          const {data} = await axios.post(`/api/post/like/${id}`)
 
           toast.success(data.message);
           getAllPosts();
-        } catch (error) {
+        } catch (error: any) {
           toast.error(error.response.data.message);
         }
     }
   
 
     const [addLoading, setAddLoading] = useState(false);
-    async function addPost(formData, setFile, setCaption, setFilePrev, type) {
+    async function addPost(formData: any, setFile: (val: any) => void, setCaption: (val: string) => void, setFilePrev: (val: string) => void, type: string) {
       try {
         setAddLoading(true);
         const { data } = await axios.post(
@@ -66,38 +79,38 @@ export const PostContextProvider =({children})=>{
         setCaption("");
         setFilePrev("");
         setAddLoading(false);
-      } catch (error) {
+      } catch (error: any) {
         console.error("Frontend error:", error);
         toast.error(error.response?.data?.message );
         setAddLoading(false);
       }
     }
 
-    async function addComment(id,comment, setComment) {
+    async function addComment(id: string, comment: string, setComment: (val: string) => void) {
       try {
         const {data} = await axios.post(`/api/post/comment/${id}`, {comment})
         toast.success(data.message);
         getAllPosts();
         setComment('')
-      } catch (error) {
+      } catch (error: any) {
         toast.error(error.response.data.message);
       }
     }
 
-    async function deletePost(id) {
+    async function deletePost(id: string) {
       setAddLoading(true);
       try {
        const {data} = await axios.delete(`/api/post/${id}`)
         toast.success(data.message);
         getAllPosts();
         setAddLoading(false);
-      } catch (error) {
+      } catch (error: any) {
         toast.error(error.response.data.message);
         setAddLoading(false);
       }
     }
 
-     async function deleteComment(postId, commentId) {
+     async function deleteComment(postId: string, commentId: string) {
        try {
          const { data } = await axios.delete(
            `/api/post/comment/${postId}?commentId=${commentId}`
@@ -105,7 +118,7 @@ export const PostContextProvider =({children})=>{
 
          toast.success(data.message);
          getAllPosts();
-       } catch (error) {
+       } catch (error: any) {
          toast.error(error.response.data.message);
        }
      }
@@ -119,4 +132,8 @@ export const PostContextProvider =({children})=>{
 }
 
 
-export const PostData =()=>useContext(PostContext);
+export const PostData = () => {
+  const context = useContext(PostContext);
+  if (!context) return {} as PostContextType;
+  return context;
+};

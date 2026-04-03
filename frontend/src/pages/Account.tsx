@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, ChangeEvent, FormEvent } from "react";
 import { UserData } from "../context/userContext";
-import { useNavigate } from "react-router";
+import { useNavigate } from "react-router-dom";
 import { PostData } from "../context/postContext";
 import PostCard from "../components/PostCard";
 import axios from "axios";
@@ -9,105 +9,121 @@ import { Loading } from "../components/Loading";
 import { CiEdit } from "react-icons/ci";
 import toast from "react-hot-toast";
 
-const Account = ({ user }) => {
+interface AccountProps {
+  user: any;
+}
+
+const Account: React.FC<AccountProps> = ({ user }) => {
   const navigate = useNavigate();
-  const { logoutUser, fetchUser, updateProfilePic, updateProfileName, updateProfileBio } = UserData();
-  const { posts, reels,loading } = PostData();
+  const { logoutUser, fetchUser, updateProfilePic, updateProfileName, updateProfileBio, followUser } = UserData();
+  const { posts, reels, loading } = PostData();
 
   const [activeTab, setActiveTab] = useState("posts");
 
-  let myPosts = posts?.filter((post) => post.owner._id === user._id) || [];
-  let myReels = reels?.filter((reel) => reel.owner._id === user._id) || [];
+  let myPosts = posts?.filter((post: any) => post.owner?._id === user?._id) || [];
+  let myReels = reels?.filter((reel: any) => reel.owner?._id === user?._id) || [];
 
   const handleLogout = () => {
     logoutUser();
     navigate("/login");
   };
- const [followed, setFollowed] = useState(false);
- const { followUser } = UserData();
- const followHandler = () => {
-   setFollowed(!followed);
-   followUser(user._id, fetchUser);
- };
 
- const followers = user.followers;
+  const [followed, setFollowed] = useState(false);
+  
+  const followHandler = () => {
+    setFollowed(!followed);
+    followUser(user?._id, fetchUser);
+  };
 
- useEffect(() => {
-   if (followers && followers.includes(user._id)) {
-     setFollowed(true);
-   }
- }, [user]);
+  const followers = user?.followers;
 
- const [showFollower, setShowFollower] = useState(false);
- const [showFollowing, setShowFollowing] = useState(false);
- const [followersData, setFollowersData] = useState([]);
- const [followingsData, setFollowingsData] = useState([]);
+  useEffect(() => {
+    if (followers && user?._id && followers.includes(user._id)) {
+      setFollowed(true);
+    }
+  }, [user]);
 
- async function followData() {
-   try {
-     const { data } = await axios.get(`/api/user/followData/${user._id}`);
+  const [showFollower, setShowFollower] = useState(false);
+  const [showFollowing, setShowFollowing] = useState(false);
+  const [followersData, setFollowersData] = useState<any[]>([]);
+  const [followingsData, setFollowingsData] = useState<any[]>([]);
 
-     console.log("Follow data:", data);
-     setFollowersData(data.followers);
-     setFollowingsData(data.followings);
-   } catch (error) {
-     console.log(
-       "Error fetching follow data:",
-       error.response || error.message
-     );
-   }
- }
- useEffect(() => {
-   followData();
- }, [user]);
-
-
-const [file, setFile] = useState(null);
-
-const changeFileHandler = (e) => {
-  const selectedFile = e.target.files[0];
-  if (selectedFile) {
-    setFile(selectedFile);
+  async function followData() {
+    if (!user?._id) return;
+    try {
+      const { data } = await axios.get(`/api/user/followData/${user._id}`);
+      setFollowersData(data.followers);
+      setFollowingsData(data.followings);
+    } catch (error: any) {
+      console.log(
+        "Error fetching follow data:",
+        error.response || error.message
+      );
+    }
   }
-};
 
-const changeImageHandler=()=>{
-  const formData = new FormData();
+  useEffect(() => {
+    if (user?._id) {
+      followData();
+    }
+  }, [user?._id]);
 
-  formData.append("file", file);
-  updateProfilePic(user._id, formData, setFile);
-}
-const [showInput, setShowInput] = useState(false);
-const [name, setName] = useState(user.name);
-const [bio, setBio] = useState(user.bio);
+  const [file, setFile] = useState<File | null>(null);
 
+  const changeFileHandler = (e: ChangeEvent<HTMLInputElement>) => {
+    const selectedFile = e.target.files?.[0];
+    if (selectedFile) {
+      setFile(selectedFile);
+    }
+  };
 
-const UpdateName=()=>{
-  updateProfileName(user._id, name, setShowInput);
-}
-const UpdateBio = () => {
-  updateProfileBio(user._id, bio, setShowInput);
-};
+  const changeImageHandler = () => {
+    if (!file || !user?._id) return;
+    const formData = new FormData();
+    formData.append("file", file);
+    updateProfilePic(user._id, formData, setFile);
+  }
+
+  const [showInput, setShowInput] = useState(false);
+  const [name, setName] = useState(user?.name || "");
+  const [bio, setBio] = useState(user?.bio || "");
+
+  useEffect(() => {
+    if (user) {
+      setName(user.name);
+      setBio(user.bio);
+    }
+  }, [user]);
+
+  const UpdateName = () => {
+    if (!user?._id) return;
+    updateProfileName(user._id, name, setShowInput);
+  }
+
+  const UpdateBio = () => {
+    if (!user?._id) return;
+    updateProfileBio(user._id, bio, setShowInput);
+  };
 
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
-  const [showUpdatePassword, setShowUpdatePassword] = useState( false);
- 
+  const [showUpdatePassword, setShowUpdatePassword] = useState(false);
 
-  async function updatePasswordHandler(e) {
+  async function updatePasswordHandler(e: FormEvent) {
     e.preventDefault();
-      try {
-        const { data } = await axios.post("/api/user/" + user._id, {
-          oldPassword,
-          newPassword,
-        })
-        toast.success(data.message);
-        setOldPassword("");
-        setNewPassword("");
-        setShowUpdatePassword(false);
-      } catch (error) {
-        toast.error(error.response.data.message);
-      }
+    if (!user?._id) return;
+    try {
+      const { data } = await axios.post("/api/user/" + user._id, {
+        oldPassword,
+        newPassword,
+      });
+      toast.success(data.message);
+      setOldPassword("");
+      setNewPassword("");
+      setShowUpdatePassword(false);
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || "Error updating password");
+    }
   }
 
   return (
@@ -117,7 +133,7 @@ const UpdateBio = () => {
           {loading ? (
             <Loading />
           ) : (
-            <div className="min-h-screen bg-gray-100 flex flex-col items-center py-10 px-4">
+            <div className="min-h-screen bg-gray-100 flex flex-col items-center py-5 sm:py-10 px-0 sm:px-4">
               {showFollower && (
                 <Modal
                   value={followersData}
@@ -161,7 +177,8 @@ const UpdateBio = () => {
                     />
                     <button
                       onClick={changeImageHandler}
-                      className="bg-blue-600 text-white py-1.5 px-5 rounded-full hover:bg-blue-700 text-sm font-medium transition"
+                      disabled={!file}
+                      className="bg-blue-600 text-white py-1.5 px-5 rounded-full hover:bg-blue-700 text-sm font-medium transition disabled:bg-gray-400 disabled:cursor-not-allowed"
                     >
                       Update Picture
                     </button>
@@ -258,7 +275,7 @@ const UpdateBio = () => {
                       onClick={() => setShowFollower(true)}
                     >
                       <p className="text-lg font-semibold text-gray-700">
-                        {user.followers.length}
+                        {user.followers?.length || 0}
                       </p>
                       <span className="text-gray-500 text-xs">Followers</span>
                     </div>
@@ -267,7 +284,7 @@ const UpdateBio = () => {
                       onClick={() => setShowFollowing(true)}
                     >
                       <p className="text-lg font-semibold text-gray-700">
-                        {user.followings.length}
+                        {user.followings?.length || 0}
                       </p>
                       <span className="text-gray-500 text-xs">Following</span>
                     </div>
@@ -356,7 +373,7 @@ const UpdateBio = () => {
                   </h2>
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                     {myPosts.length > 0 ? (
-                      myPosts.map((post) => (
+                      myPosts.map((post: any) => (
                         <PostCard key={post._id} post={post} type={"post"} />
                       ))
                     ) : (
@@ -373,7 +390,7 @@ const UpdateBio = () => {
                   </h2>
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                     {myReels.length > 0 ? (
-                      myReels.map((reel) => (
+                      myReels.map((reel: any) => (
                         <PostCard key={reel._id} post={reel} type={"reel"} />
                       ))
                     ) : (

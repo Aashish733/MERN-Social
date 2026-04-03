@@ -1,22 +1,26 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, ChangeEvent, FormEvent } from "react";
 import { PostData } from "../context/postContext";
 import { FiImage } from "react-icons/fi";
 import { UserData } from "../context/userContext";
 import { LoadingAnimation } from "./Loading";
 import AIPopover from "./AIPopover";
 
-const AddPost = ({ type }) => {
+interface AddPostProps {
+  type: string;
+}
+
+const AddPost: React.FC<AddPostProps> = ({ type }) => {
   const [caption, setCaption] = useState("");
-  const [file, setFile] = useState("");
-  const [filePrev, setFilePrev] = useState("");
+  const [file, setFile] = useState<any>("");
+  const [filePrev, setFilePrev] = useState<string | ArrayBuffer | null>("");
 
   const { addPost, addLoading } = PostData();
   const { user } = UserData();
 
-  const captionInputRef = useRef(null);
+  const captionInputRef = useRef<HTMLTextAreaElement>(null);
 
-  const changeFileHandler = (e) => {
-    const selectedFile = e.target.files[0];
+  const changeFileHandler = (e: ChangeEvent<HTMLInputElement>) => {
+    const selectedFile = e.target.files?.[0];
     if (selectedFile) {
       setFile(selectedFile);
       const reader = new FileReader();
@@ -27,12 +31,12 @@ const AddPost = ({ type }) => {
     }
   };
 
-  const submitHandler = (e) => {
+  const submitHandler = (e: FormEvent) => {
     e.preventDefault();
     const formData = new FormData();
     formData.append("caption", caption);
     formData.append("file", file);
-    addPost(formData, setFile, setCaption, setFilePrev, type);
+    addPost(formData, setFile, setCaption, setFilePrev as any, type);
   };
 
   return (
@@ -42,7 +46,7 @@ const AddPost = ({ type }) => {
           {/* Profile Icon Placeholder */}
           <div className="w-10 h-10 rounded-full bg-gray-300">
             <img
-              src={user.profilePic.url}
+              src={user.profilePic?.url}
               alt="Profile"
               className="w-full h-full object-cover rounded-full"
             />
@@ -54,7 +58,7 @@ const AddPost = ({ type }) => {
               ref={captionInputRef}
               value={caption}
               onChange={(e) => setCaption(e.target.value)}
-              rows="2"
+              rows={2}
               placeholder="What's on your mind?"
               className="w-full resize-none border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-1 focus:ring-blue-400"
               style={{ paddingLeft: 48 }}
@@ -64,7 +68,6 @@ const AddPost = ({ type }) => {
               <AIPopover
                 inputValue={caption}
                 setInputValue={setCaption}
-                anchorRef={useRef(null)}
                 inputRef={captionInputRef}
                 position="bottom"
               />
@@ -74,13 +77,13 @@ const AddPost = ({ type }) => {
               <div className="mt-3 rounded-lg overflow-hidden border border-gray-300">
                 {type === "post" ? (
                   <img
-                    src={filePrev}
+                    src={filePrev as string}
                     alt="Preview"
                     className="max-h-64 w-full object-contain"
                   />
                 ) : (
                   <video
-                    src={filePrev}
+                    src={filePrev as string}
                     controls
                     className="max-h-64 w-full object-contain"
                   />

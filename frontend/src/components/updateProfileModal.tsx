@@ -1,8 +1,15 @@
-import { Link } from "react-router";
+import React from 'react'
+import { Link } from 'react-router-dom'
 
-const Modal = ({ value, title, onClose }) => {
+interface UpdateProfileModalProps {
+  onClose: () => void;
+  title: string;
+  value: any[];
+}
+
+const UpdateProfileModal: React.FC<UpdateProfileModalProps> = ({ onClose, title, value }) => {
   return (
-    <div className="fixed inset-0 z-50 backdrop-blur-sm flex justify-center items-center">
+    <div className="fixed inset-0 z-50 backdrop-blur-sm flex justify-center items-center bg-black/30">
       <div className="bg-white p-6 rounded-lg w-full max-w-md relative shadow-lg">
         <button
           onClick={onClose}
@@ -37,7 +44,6 @@ const Modal = ({ value, title, onClose }) => {
       </div>
     </div>
   );
-};
+}
 
-
-export default Modal
+export default UpdateProfileModal

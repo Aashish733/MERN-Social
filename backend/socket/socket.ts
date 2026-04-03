@@ -13,7 +13,7 @@ const io = new Server(server, {
     },
 });
 
-const userSocketMap ={}
+const userSocketMap: Record<string, string> = {}
 
 //user connection
 io.on("connection", (socket) => {
@@ -21,7 +21,7 @@ io.on("connection", (socket) => {
     // socket.on("disconnect", () => {
     //     console.log("user disconnected");
     // });
-    const userId = socket.handshake.query.userId;
+    const userId = socket.handshake.query.userId as string;
     
     if(userId !== "undefined"){
         userSocketMap[userId] = socket.id;
@@ -37,7 +37,7 @@ io.on("connection", (socket) => {
 
 
 //realTime chat 
-export const getRecieverSocketId = (recieverId)=>{
+export const getRecieverSocketId = (recieverId: string)=>{
     return userSocketMap[recieverId];
 }
 
